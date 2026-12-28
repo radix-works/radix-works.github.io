@@ -175,3 +175,8 @@ footer.tt>.co:only-child>.go{position:sticky;bottom:-9px;background:#fffaf0;padd
 .ph .op>b{display:block;flex:1 0 100%;width:100%}
 /* ホームページ版：招待 */
 .inv{border-color:#ffc14d!important;display:grid;gap:8px;justify-items:start}.inv p{margin:0}.inv input,.iu input{width:100%;max-width:520px;font-size:16px}.rwx{text-align:center;margin:6px 0 0}.rwx a{color:#d9cdc8;display:inline-block;padding:12px}
+.zai{margin:12px 0;padding:10px 12px;border-left:4px solid #ffc14d;background:#ffc14d14}.zai p{margin:0 0 6px}.zai b{font-size:18px;color:#ffc14d}.zai button{width:100%;margin:2px 0 4px}
+/* 金額が長い時は、金額を上の段に出し、ボタンを下に並べる */
+.stp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.stp output{grid-column:1/-1;grid-row:1;font-size:30px;padding:2px 0}.stp button{max-width:none;min-width:0;padding:8px 2px;font-size:15px}
+@media(max-width:359px){.stp output{font-size:26px}.stp button{font-size:13px}}
+.wb i{animation:none}
