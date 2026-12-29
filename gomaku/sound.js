@@ -23,6 +23,7 @@ const SE={
  知らせ:(c,o,b,t)=>{bell(c,o,t,587,.8,.12);bell(c,o,t+.16,784,1,.1)},
  成長:(c,o,b,t)=>[392,494,587,784,988].forEach((f,i)=>bell(c,o,t+i*.085,f,.6+i*.12,.1)),
  注意:(c,o,b,t)=>[0,.2].forEach(d=>{tone(c,o,t+d,220,.18,.2,208,'triangle');drum(c,o,b,t+d,.24,70)}),
+ 快挙:(c,o,b,t)=>{drum(c,o,b,t,.5,82);[[0,523],[.12,659],[.24,784],[.4,1047]].forEach(([d,f])=>{bell(c,o,t+d,f,d>.3?1.5:.4,.12);tone(c,o,t+d,f/2,d>.3?.9:.2,.09,0,'triangle')});drum(c,o,b,t+.4,.5,70)},
  優勝:(c,o,b,t)=>{[[0,392],[.16,392],[.32,392],[.48,523],[.8,466],[1.04,523],[1.04,659],[1.04,784]].forEach(([d,f])=>{bell(c,o,t+d,f,d>1?2:.5,.12);tone(c,o,t+d,f/2,d>1?1.4:.3,.1,0,'triangle')});[0,.48,1.04].forEach(d=>drum(c,o,b,t+d,.45,75))}};
 const wake=()=>{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ctx=new C();const l=ctx.createDynamicsCompressor();out=ctx.createGain();out.gain.value=.7;out.connect(l).connect(ctx.destination);buf=noise(ctx)}if(ctx.state==='suspended')ctx.resume().catch(()=>{})};
 const se=(n,d=0)=>{if(!ctx||!se_()||!SE[n]||document.hidden)return;try{SE[n](ctx,out,buf,ctx.currentTime+.01+d)}catch(e){}};
