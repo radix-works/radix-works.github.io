@@ -44,7 +44,7 @@ function plan_(S,p,o={}){const k=o.k||(p.cpu!=null?G.CPU[p.cpu].k:{q:1,hire:1,so
    s.新規事業=!used.新規事業&&safe>(load>1?100:260)*w&&yl>1&&(un>=0||low>=0||ls.length<3||ls.some(l=>!l.t))?(un>=0?4.8:4.2):-9;s.販路開拓=v.han<G.HAN&&safe>50*w&&yl>.5&&lab(p.staff).営業>0?4-v.han*.35:-9;
    s.トップ営業=v.acc<G.ACCM&&yl>.5?2.4+G.topP(p)/45:-9;s.従業員面談=load?M<=1?6:M<=2?4.6:M<4?3:-9:-9;s.現場巡回=Q<=1?5.8:Q<=2?4.5:Q<4?3:-9}
   s.交渉=used.交渉?-9:y&&safe>60*w?3.6+Math.min(1,k.fight-.5):tie&&k.fight<=1?3.4:z_&&rich>160&&z_.pr>150?2.7:-9;
-  const[b,z]=pick(s);if(!b)break;const cs=b==='学習'?Math.min(N,3):G.cost(p,b),lose=(best(L,N)[0]-best(L,N-cs)[0])/cs;if(z<3.1*Math.min(1.6,lose/u0)||z<1)break;
+  const[b,z]=pick(s);if(!b)break;const cs=b==='学習'?Math.min(N,3):G.cost(p,b),lose=(best(L,N)[0]-best(L,N-cs)[0])/cs;if(z<3.1*Math.min(1.35,lose/u0)||z<1)break;
   a.why[b]??={採用:'増える売上が、給料を上回る見込みのため',資金調達:'支払いの後に残る現金が少ないため',商品開発:'商品力が'+v.q+'なので、もっと上げるため',業務改善:'仕事を速くして、この先の売上を増やすため',学習:'社長の能力を伸ばすため',休養:'体調が'+v.life+'まで下がっているため',社会貢献:'現金に余裕があり、社会ポイントを増やせるため',人材育成:'現金に余裕があり、人材ポイントを増やせるため',新規事業:'現金に余裕があり、新しい収入を育てるため',販路開拓:'自分の会社だけに来る見込み客を増やすため',トップ営業:'大きな取引先を増やすため',従業員面談:'士気が'+v.mor+'まで下がっているため',現場巡回:'品質が'+v.qc+'まで下がっているため',交渉:y&&safe>60*w?'引き抜きが成功しやすい相手がいるため':tie&&k.fight<=1?'まだ手を付けていない仕事があり、提携で助けてもらうため':'利益の出ている会社に出資し、配当を受けるため'}[b];put(b,b==='学習'?cs:1);used[b]=1;
   if(b==='新規事業'){a.line=v.line;cash-=40*w}if(b==='販路開拓'){cash-=15*w;v.han++}if(b==='トップ営業')v.acc++;if(b==='従業員面談')v.mor+=2;if(b==='現場巡回')v.qc+=2;if(b==='商品開発'){cash-=10*w;v.q++}if(b==='業務改善')v.imp++;if(b==='休養')v.life++;if(b==='学習')cash-=cs*2*w;if(b==='社会貢献')cash-=30*w;if(b==='人材育成')cash-=20*w;
   if(b==='採用')a.hire={i:hv[1],d:hv[2],add:safe>250&&k.fight>1?5:safe>200?3:0};

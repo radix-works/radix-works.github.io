@@ -1,9 +1,9 @@
 // 招待して遊ぶ時の通信。部屋主（ぬし）が全員の答えを集めて「記録」に並べ、全員が同じ記録で同じ計算をする。
 // 送るのは名前と答えだけ。盤の計算は1人1人の画面で行う
-var NET=(()=>{const G=KG,X=G.X;let room=null,R=null,off=[],lob=[],on={};const J=JSON.stringify,cut=s=>String(s==null?'':s).replace(/[<>&"'`¥\\\u0000-\u001f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g,'').trim().slice(0,8),KEY='gomaku-heya-7';
+var NET=(()=>{const G=KG,X=G.X;let room=null,R=null,off=[],lob=[],on={};const J=JSON.stringify,cut=s=>String(s==null?'':s).replace(/[<>&"'`¥\\\u0000-\u001f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g,'').trim().slice(0,8),KEY='gomaku-heya-8';
 // ---- ホームページ版の通信：部屋主のブラウザが中継役になり、ほかの人はそこへ直接つなぐ。部屋の番号が、つなぐ先の名前になる
 const SITE=!!self.GOMAKU_SITE;
-function web(name){const ID='gomaku-keiei-v1-'+name,opt=self.GOMAKU_PEER||{},nap=t=>new Promise(r=>setTimeout(r,t)),size=o=>{try{return J(o).length}catch(e){return 1e9}};let mine=null,want=false,hub=false,dead=false,link=null,peer=null,up=false,onP=null,onC=null,no=0,brk=null;const cs=new Map();let ps=[];
+function web(name){const ID='gomaku-keiei-v2-'+name,opt=self.GOMAKU_PEER||{},nap=t=>new Promise(r=>setTimeout(r,t)),size=o=>{try{return J(o).length}catch(e){return 1e9}};let mine=null,want=false,hub=false,dead=false,link=null,peer=null,up=false,onP=null,onC=null,no=0,brk=null;const cs=new Map();let ps=[];
  const tell=()=>onP&&onP({peers:(hub?[...cs.values()].map(v=>v.p):ps).filter(Boolean).map(p=>({sameTab:false,isMe:false,presence:p}))}),say=(c,o)=>{try{if(c&&c.open)c.send(o)}catch(e){}},live=v=>{if(up!==v){up=v;onC&&onC(v)}};
  const cast=()=>cs.forEach((v,k)=>say(v.c,{l:[mine,...[...cs].filter(x=>x[0]!==k).map(x=>x[1].p)].filter(Boolean)}));
  const open=id=>new Promise(res=>{let p;try{p=id?new Peer(id,opt):new Peer(opt)}catch(e){return res(null)}let ok=0;const t=setTimeout(()=>{if(!ok){ok=1;p.destroy();res(null)}},12000),end=v=>{if(ok)return;ok=1;clearTimeout(t);if(!v)p.destroy();res(v)};peer=p;p.on('open',()=>end(p));p.on('error',()=>end(null))});
@@ -41,7 +41,7 @@ function send(){if(!R||!N)return;const q={id:N.id,nm:N.me.name,s:pack(N.me),ep:N
 const pendId=()=>N&&N.game?N.game.seats.filter(Boolean).filter(s=>!N.away.has(s.id)).filter(s=>!got(s.id)).map(s=>s.id):[],got=id=>{const k=N.log.length;if(id===N.id)return N.ans&&N.ans[0]===k?N.ans:null;const q=N.ps.find(p=>p.id===id);return q&&Array.isArray(q.a)&&q.a[0]===k?[k,dec(q.a[1])]:null};
 function sync(){if(!N)return;if(N.host){const o=N.ps.filter(q=>q.H&&q.ep>N.ep)[0];if(o){N.host=false;ad()}}
  if(N.host){if(N.game){N.away.forEach(id=>{const q=N.ps.find(p=>p.id===id);if(q&&got(id))N.away.delete(id)});if(!pendId().length&&N.game.seats.some(s=>s&&got(s.id))){N.log.push(N.game.seats.map(s=>{const g=s&&got(s.id);return g?g[1]:null}));save();on.log()}}}
- else{const b=boss();if(b){N.n=G.int(b.n,3,4,4);const g=b.G;if(g&&Array.isArray(g.seats)&&g.seats.length>=3&&g.seats.length<=4&&(!N.game||N.game.sd!==g.sd)){N.game={sd:G.int(g.sd,0,1e6),n:g.seats.length,tl:g.tl?1:0,seats:g.seats.map(s=>s?{id:String(s.id).slice(0,16),nm:cut(s.nm),s:s.s}:0)};N.log=[];N.ans=null;N.ep=b.ep;on.game()}
+ else{const b=boss();if(b){N.n=G.int(b.n,3,6,4);const g=b.G;if(g&&Array.isArray(g.seats)&&g.seats.length>=3&&g.seats.length<=6&&(!N.game||N.game.sd!==g.sd)){N.game={sd:G.int(g.sd,0,1e6),n:g.seats.length,tl:g.tl?1:0,seats:g.seats.map(s=>s?{id:String(s.id).slice(0,16),nm:cut(s.nm),s:s.s}:0)};N.log=[];N.ans=null;N.ep=b.ep;on.game()}
   if(N.game&&Array.isArray(b.p)){let re=0;const f=G.int(b.f,0,1e4),L=G.int(b.L,0,1e4);if(N.log.length>L&&b.ep!==N.ep){N.log.length=L;re=1}N.ep=G.int(b.ep,1,1e6);b.p.forEach((x,i)=>{const k=f+i,a=Array.isArray(x)?x.slice(0,N.game.n).map(v=>dec(v)):null;if(!a)return;if(k<N.log.length){if(J(N.log[k])!==J(a)){N.log.length=k;N.log.push(a);re=1}}else if(k===N.log.length)N.log.push(a)});if(N.ans&&N.ans[0]<N.log.length)N.ans=null;save();re?on.redo():on.log()}}}
  send();on.change&&on.change()}
 // 部屋主がいなくなった時に、代わりに部屋主になる

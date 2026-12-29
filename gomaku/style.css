@@ -393,3 +393,7 @@ footer .ac.hid{display:none}
 .co .go{flex-direction:row;flex-wrap:nowrap}.co .go [data-a=tb]{flex:0 0 auto}
 .co .tp b{display:inline;margin:0 3px}
 .why{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px;font-size:14px;line-height:1.45}.why b{margin-right:8px;color:#ffc14d}
+/* 5人・6人の時は、各社の札を名前と業種の2段にする */
+.rks:has(button:nth-child(5)) button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;row-gap:0;align-content:center;padding:3px 8px;text-align:left;line-height:1.25}
+.rks:has(button:nth-child(5)) button b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rks:has(button:nth-child(5)) button em{grid-column:2;font-size:13px;white-space:nowrap;margin:0}
