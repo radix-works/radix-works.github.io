@@ -384,3 +384,7 @@ nav .sn{flex:0 0 46px!important;display:grid;place-items:center;padding:0!import
 .kfb{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none;z-index:2}.kfb s{position:absolute;top:10px;width:8px;height:12px;border-radius:2px;background:var(--c);opacity:0}
 @media(prefers-reduced-motion:no-preference){.hom.go_{animation:homi .45s cubic-bezier(.2,1.5,.4,1)}.kfb s{animation:kfu 1.5s ease-out var(--d) both}@keyframes homi{0%{transform:scale(.86)}60%{transform:scale(1.04)}100%{transform:none}}@keyframes kfu{0%{opacity:1;transform:none}25%{opacity:1;transform:translate(calc(var(--x)*.7),-46px) rotate(calc(var(--r)*.5))}100%{opacity:0;transform:translate(var(--x),190px) rotate(var(--r))}}}
 @media(max-height:700px){.hom{padding:7px 10px}.hom.h2 p:first-child b{font-size:17px}.hom b{font-size:15px}.hom span{font-size:13px}}
+
+.bzx{margin:4px 0 12px;font-size:14px;line-height:1.55}
+.ptd{margin:0;padding:8px 12px;border-radius:10px;background:#5a2430;border-left:4px solid #ffc14d;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;font-size:14px;line-height:1.5;color:#fff3d6}
+.ptd b{color:#ffc14d}
