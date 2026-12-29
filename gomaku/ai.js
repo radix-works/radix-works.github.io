@@ -30,7 +30,7 @@ function plan_(S,p,o={}){const k=o.k||(p.cpu!=null?G.CPU[p.cpu].k:{q:1,hire:1,so
  const out=G.fixed(p)+G.wages(p),inc=(p.ar[0]||0)+p.sub*(p.sub?G.monthly(p):0),safe=cash+inc-out*(U>1?2:1),used={},v={q:p.q,imp:p.imp,life:p.life},u0=pr/(h+c.商談/r+q[0]/q[1]/r);
  // 採用：増える売上が給料を上回る人だけを雇う
  let hv=null;if(!p.keep||G.canHire(p)){if(G.canHire(p)&&safe>30+load*15){const b0=best(L,n00)[0];S.open.forEach((k,i)=>{const m=X.人材[k];(k===5?['業務']:m[3]?[m[3]]:G.DEP).forEach(d=>{const st=[...p.staff,{k,d,pay:m[1],m:3}],x=(k===0&&!G.has(p,'組織',3)?1.35:1)*(best(lab(st),Math.max(0,n00-G.cost(p,'採用')/U))[0]-b0)-m[1]+(k===5&&load>=G.span(p)-1?12:0);if(!hv||x>hv[0])hv=[x,i,d]})})}}
- const y=S.P.filter(x=>G.canLure(p,x)&&x.cash<80*w)[0],z_=S.P.filter(x=>x!==p&&x.st&&!p.inv.includes(x.i)).sort((a,b)=>b.pr-a.pr)[0],rich=cash/w,yl=(X.終[p.st]-S.t)/U;
+ const free=S.t-(p.dt??-99)>=(p.cpu==null?18:k.fight>1?15:24),val=x=>G.lureP(p,x)+(x.biz[1]===p.biz[1]?8:0)+Math.max(0,x.kh[x.biz[1]]-p.kh[x.biz[1]])*6,y=k.fight>.5&&free?S.P.filter(x=>G.canLure(p,x,S)&&val(x)>=45).sort((a,b)=>val(b)-val(a))[0]:null,tie=free&&p.job.some(j=>!j.p)&&p.job.length>2?S.P.filter(x=>x!==p&&x.st).sort((a,b)=>b.kh[b.biz[1]]-a.kh[a.biz[1]])[0]:null,z_=S.P.filter(x=>x!==p&&x.st&&!p.inv.includes(x.i)).sort((a,b)=>b.pr-a.pr)[0],rich=cash/w,yl=(X.終[p.st]-S.t)/U;
  for(let g=0;N>0&&g<30;g++){const s={};
   s.採用=hv&&!used.採用&&hv[0]>3?(2.8+Math.min(2.2,hv[0]/18))*Math.min(1.2,k.hire):-9;
   s.資金調達=p.loans.length<G.limit(p)&&!used.資金調達?(safe<20?5.5:safe<70&&yl>6?2.6:-2):-9;
@@ -43,12 +43,12 @@ function plan_(S,p,o={}){const k=o.k||(p.cpu!=null?G.CPU[p.cpu].k:{q:1,hire:1,so
    v.line=un>=0?{i:un}:low>=0?{i:low}:ls.length<3?{i:-1,c:c2,g:g2}:{i:Math.max(0,ls.findIndex(l=>!l.t))};
    s.新規事業=!used.新規事業&&safe>(load>1?100:260)*w&&yl>1&&(un>=0||low>=0||ls.length<3||ls.some(l=>!l.t))?(un>=0?4.8:4.2):-9;s.販路開拓=v.han<G.HAN&&safe>50*w&&yl>.5&&lab(p.staff).営業>0?4-v.han*.35:-9;
    s.トップ営業=v.acc<G.ACCM&&yl>.5?2.4+G.topP(p)/45:-9;s.従業員面談=load?M<=1?6:M<=2?4.6:M<4?3:-9:-9;s.現場巡回=Q<=1?5.8:Q<=2?4.5:Q<4?3:-9}
-  s.交渉=used.交渉?-9:y&&safe>90*w?2.7*k.fight:z_&&rich>160&&z_.pr>150?2.7:-9;
+  s.交渉=used.交渉?-9:y&&safe>60*w?3.6+Math.min(1,k.fight-.5):tie&&k.fight<=1?3.4:z_&&rich>160&&z_.pr>150?2.7:-9;
   const[b,z]=pick(s);if(!b)break;const cs=b==='学習'?Math.min(N,3):G.cost(p,b),lose=(best(L,N)[0]-best(L,N-cs)[0])/cs;if(z<3.1*Math.min(1.6,lose/u0)||z<1)break;
   put(b,b==='学習'?cs:1);used[b]=1;
   if(b==='新規事業'){a.line=v.line;cash-=40*w}if(b==='販路開拓'){cash-=15*w;v.han++}if(b==='トップ営業')v.acc++;if(b==='従業員面談')v.mor+=2;if(b==='現場巡回')v.qc+=2;if(b==='商品開発'){cash-=10*w;v.q++}if(b==='業務改善')v.imp++;if(b==='休養')v.life++;if(b==='学習')cash-=cs*2*w;if(b==='社会貢献')cash-=30*w;if(b==='人材育成')cash-=20*w;
   if(b==='採用')a.hire={i:hv[1],d:hv[2],add:safe>250&&k.fight>1?5:safe>200?3:0};
-  if(b==='交渉')a.deal=y&&safe>90*w&&k.fight>.5?{k:'引き抜き',to:y.i}:{k:'出資',to:z_.i}}
+  if(b==='交渉')a.deal=y&&safe>60*w?{k:'引き抜き',to:y.i}:tie&&k.fight<=1?{k:'業務提携',to:tie.i}:{k:'出資',to:z_.i}}
  const f=best(L,N);if(f[1])put('集客',f[1]/q[0]);if(f[2])put('営業',f[2]/c.商談);if(f[3])put('業務',f[3]);
  return a}
 const V={資産:.05,現金:.05,見込み客:.4,商品力:1.5,知名度:1,信用:1,体調:1.3,人脈:.7,計画:.6,人材:2.4,社会:2.4,会社:2,社員:4};
