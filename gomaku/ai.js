@@ -4,12 +4,20 @@ var AI=(()=>{const G=K_,X=G.X,sum=G.sum;
 const learn=p=>{const w={営業:1.1,実務:1.05,財務:.8,組織:1,企画:.95};return G.SK.filter(k=>p.sk[k]<4).sort((a,b)=>(X.必要経験[p.sk[a]]-p.xp[a])/w[a]-(X.必要経験[p.sk[b]]-p.xp[b])/w[b])[0]||'営業'};
 // 1か月の日数の使い道を決める。いちばん値打ちのある行動から、1回分ずつ積んでいく
 const plan=(S,p,o)=>{const a=plan_(S,p,o);for(const k in a.d)a.d[k]*=G.cost(p,k);return a};
+// 準備中に目指す資格：狙う業種に効き、勉強の進んでいる物から
+const goalX=p=>X.資格.map((x,i)=>[(x[4][p.biz[1]]||0)+x[5]*.5-Math.max(0,x[2]-p.std[x[1]])/9+(X.前職[p.job0][1]===x[1]?.3:0),i]).filter(z=>!p.lic.includes(z[1])).sort((a,b)=>b[0]-a[0])[0];
+// 起業の時の業種：先に入った会社を避けるか、不利を承知で入るか
+const pickG=(S,p,b={})=>{const g=p.biz[1];if(b.biz||b.rand)return g;const k=b.k||(p.cpu!=null?G.CPU[p.cpu].k:{fight:.8}),v=x=>{const n=S.dec.filter(d=>d.g===x).length;return Math.max(p.kh[x],x===g?0:Math.floor(p.kh[g]/2))+[1,3,0,-4][G.ph(S,x)]-n*(k.fight>1?1:2.5)+G.rnd(S)};return Object.keys(X.商品).map(x=>[v(x),x]).sort((a,b)=>b[0]-a[0])[0][1]};
+// 来期の方針：競争戦略・組織の形・休日の過ごし方・事業転換
+const policy=(S,p,b={})=>{if(b.rand)return{sg:Math.floor(G.rnd(S)*6),og:Math.floor(G.rnd(S)*3),hol:Math.floor(G.rnd(S)*4),tn:-1};const k=b.k||(p.cpu!=null?G.CPU[p.cpu].k:{fight:.8}),g=p.biz[1],l=G.peers(S,g,p.i),i=G.ph(S,g),top=l.every(x=>x.sz<=p.sz),jam=sum(p.job.map(j=>j.w))>Math.max(1,G.capa(p,{}).業務);
+ let sg=l.length?(top?(l.some(x=>x.sg===4)?5:p.q>=4?0:1):l.length>1?2:k.fight>1?4:l.some(x=>x.kh[g]>p.kh[g]+1)?3:p.q>=4?0:2):p.q>=4||jam?0:1;if(!l.length&&k.fight<.5)sg=p.q>=4?0:5;
+ const lv=sum(p.lines.map(x=>x.lv)),tn=i===3?p.lines.findIndex((x,j)=>G.canTurn(S,p,j)&&G.ph(S,x.g)<2):-1;return{sg:b.sg??sg,og:b.og??(lv>=3?1:0),hol:b.hol??(p.life<=2?3:p.life>=5?(p.志==='生活'?2:0):p.志==='生活'?2:1),tn}};
 function plan_(S,p,o={}){const k=o.k||(p.cpu!=null?G.CPU[p.cpu].k:{q:1,hire:1,soc:.8,fight:.8}),a={d:{},learn:learn(p)},n0=S.P.length,U=G.unit(S.t),w=G.W(p.st),left=Math.ceil((12-S.t%12)/U),mo=S.t-X.始[p.st];let N=G.days(p),cash=p.cash;
  const put=(b,m=1)=>{const c=G.cost(p,b);a.d[b]=(a.d[b]||0)+m;N-=c*m};
  if(o.rand){const l=G.list(p).map(x=>x[0]);for(let g=0;N>0&&g<60;g++){const b=l[Math.floor(G.rnd(S)*l.length)];if(G.cost(p,b)<=N)put(b)}a.hire={i:0,add:0};a.deal={k:'出資',to:(p.i+1)%n0};return a}
  if(o.only){for(let i=0;N>0&&i<60;i++){const b=o.only[i%o.only.length];if(G.cost(p,b)<=N)put(b)}a.hire={i:0,add:0};return a}
  const pick=s=>{let b=null,z=-99;for(const x in s){if(G.cost(p,x)>N)continue;const q=s[x]+G.rnd(S)*.8;if(q>z){z=q;b=x}}return[b,z]};
- if(p.st===0){const r=((o.道||[])[0]||[])[0]||'',v={lead:p.lead,cash:p.cash,q:p.q,net:p.net,plan:p.plan,proof:p.proof,life:p.life,eva:p.eva},sv=r.includes('出資'),pub=p.biz[0]==='官公庁',can=!G.noP(p,'副業で売る');while(N>0){const[b]=pick({本業:!p.emp||v.eva>=6?-9:v.w?-.5:v.eva<G.OKF&&!pub?2.9:1.4,市場調査:v.lead<4?2.6:v.lead<9?.9:-9,モニター調査:!v.lead?-9:v.q<3?2.7:sv&&v.proof<2?3.5:-2,副業で売る:can&&v.lead&&v.proof<9?1.9:-9,人脈づくり:r.includes('引き継ぐ')&&v.net<8?4:sv&&v.net<5?4:v.net<5?1.1:.3,事業計画:r.includes('融資')&&v.plan<5?4:v.plan<5?1.1:.3,学習:v.cash>X.商品[p.biz[1]].開業+60?2.2:.2,休養:v.life<=2?5:v.life<4?1.5:-2});const m=b==='学習'?Math.min(N,3):1;put(b,m);if(b==='本業'){v.w=1;v.eva++}if(b==='市場調査')v.lead++;if(b==='副業で売る'){v.lead--;v.proof+=.5}if(b==='モニター調査'){v.lead--;v.proof++;v.q+=.67}if(b==='人脈づくり')v.net++;if(b==='事業計画')v.plan++;if(b==='休養')v.life++;if(b==='学習')v.cash-=2*m}return a}
+ if(p.st===0){const r=((o.道||[])[0]||[])[0]||'',v={lead:p.lead,cash:p.cash,q:p.q,net:p.net,plan:p.plan,proof:p.proof,life:p.life,eva:p.eva,st:0},gx=goalX(p),sv=r.includes('出資'),pub=p.biz[0]==='官公庁',can=!G.noP(p,'副業で売る');while(N>0){const[b]=pick({本業:!p.emp||v.eva>=6?-9:v.w?-.5:v.eva<G.OKF&&!pub?2.9:1.4,市場調査:v.lead<4?2.6:v.lead<9?.9:-9,モニター調査:!v.lead?-9:v.q<3?2.7:sv&&v.proof<2?3.5:-2,副業で売る:can&&v.lead&&v.proof<9?1.9:-9,人脈づくり:r.includes('引き継ぐ')&&v.net<8?4:sv&&v.net<5?4:v.net<5?1.1:.3,事業計画:r.includes('融資')&&v.plan<5?4:v.plan<5?1.1:.3,学習:gx&&p.std[X.資格[gx[1]][1]]+v.st<X.資格[gx[1]][2]+6&&v.cash>60?(o.noX?.2:2.4):v.cash>X.商品[p.biz[1]].開業+60?1.5:.2,資格試験:!gx||v.ex||o.noX||!G.examOK(p,gx[1])||G.examP(p,gx[1])<60?-9:5,休養:v.life<=2?5:v.life<4?1.5:-2});const m=b==='学習'?Math.min(N,3):1;put(b,m);if(b==='本業'){v.w=1;v.eva++}if(b==='市場調査')v.lead++;if(b==='副業で売る'){v.lead--;v.proof+=.5}if(b==='モニター調査'){v.lead--;v.proof++;v.q+=.67}if(b==='人脈づくり')v.net++;if(b==='事業計画')v.plan++;if(b==='休養')v.life++;if(b==='学習'){v.cash-=2*m;v.st+=m}if(b==='資格試験')v.ex=1}if(gx){a.exam=gx[1];if(p.std[X.資格[gx[1]][1]]<X.資格[gx[1]][2]+6&&!o.noX)a.learn=X.資格[gx[1]][1]}return a}
  const c=G.cu(p),h=G.work(p),r=G.rate(p)/100,q=c.集客,pr=G.price(p),load=p.staff.length;
  // 毎月の配分[集客,営業,業務の日数]を、まとめて決める月数だけ続けた時の売上の見込み。市場は、同じ客を狙う会社で分け合うと考える
  const riv=S.P.filter(x=>x.st&&x.biz[0]===p.biz[0]).length||1,sup=G.supply(S,p.biz[0]),mk0=S.mk[p.biz[0]]/riv,jw=sum(p.job.map(j=>j.w)),T=Math.min(U,3),bonus=G.capa({...p,staff:[]},{}).業務;
@@ -28,10 +36,10 @@ function plan_(S,p,o={}){const k=o.k||(p.cpu!=null?G.CPU[p.cpu].k:{q:1,hire:1,so
   s.資金調達=p.loans.length<G.limit(p)&&!used.資金調達?(safe<20?5.5:safe<70&&yl>6?2.6:-2):-9;
   s.商品開発=rich>40&&v.q<6?(v.q<1?3.3:v.q<4?2.8:left===1&&v.q===4?2:.8)*Math.min(1.15,k.q):-3;
   s.業務改善=v.imp<8&&yl>6?1.6+Math.min(2,(best(L,n00,v.imp+2)[0]-best(L,n00,v.imp)[0])*.5/pr*4*Math.min(1,yl/12)):-3;
-  s.学習=rich>60?1.9:.3;s.休養=v.life<=1?4.4:v.life<3?2.7:v.life<4&&(p.志==='生活'||left<=2)?2.5:-2;
+  s.学習=(rich>60?1.9:.3)+(p.stud||used.学習||!p.st||rich<40||p.kh[p.biz[1]]>5?0:2.4);s.休養=v.life<=1?4.4:v.life<3?2.7:v.life<4&&(p.志==='生活'||left<=2)?2.5:-2;
   s.社会貢献=p.st>1&&p.soc<40&&safe>80*w?(1.7+Math.min(1.8,safe/w/140))*(.55+k.soc*.45)+(p.志==='社会'?.8:0):-5;s.人材育成=load>1&&safe>70*w?2+Math.min(1.4,safe/w/180)+(p.志==='人材'?.6:0)-(p.hr/2.5+sum(G.SK.map(k=>p.sk[k]))/5>=20?6:0):-5;
   if(p.st>1){const ls=p.lines,un=ls.findIndex(l=>!l.t&&l.lv>1&&left<=2),low=ls.findIndex(l=>l.lv<3),wr=G.wear(p.st),M=v.mor??Math.max(0,p.mor-wr),Q=v.qc??Math.max(0,p.qc-wr);v.mor=M;v.qc=Q;v.han=v.han??p.han;v.acc=v.acc??p.acc;
-   const c2=['個人','企業','官公庁'].find(x=>x!==p.biz[0]&&!ls.some(l=>l.c===x))||p.biz[0],g2=k.fight>1?'アプリ':G.has(p,'企画',3)?p.biz[1]:'技術サービス';
+   const c2=['個人','企業','官公庁'].find(x=>x!==p.biz[0]&&!ls.some(l=>l.c===x))||p.biz[0],g2=Object.keys(X.商品).map(g=>[X.業界段階[G.ph(S,g)][5]*10+G.lineP(p,{c:c2,g,lv:0},S)/10+p.kh[g]*.4-G.inG(S,g)*(k.fight>1?0:1)-(ls.some(l=>l.g===g)?3:0)+G.rnd(S),g]).sort((a,b)=>b[0]-a[0])[0][1];
    v.line=un>=0?{i:un}:low>=0?{i:low}:ls.length<3?{i:-1,c:c2,g:g2}:{i:Math.max(0,ls.findIndex(l=>!l.t))};
    s.新規事業=!used.新規事業&&safe>(load>1?100:260)*w&&yl>1&&(un>=0||low>=0||ls.length<3||ls.some(l=>!l.t))?(un>=0?4.8:4.2):-9;s.販路開拓=v.han<G.HAN&&safe>50*w&&yl>.5&&lab(p.staff).営業>0?4-v.han*.35:-9;
    s.トップ営業=v.acc<G.ACCM&&yl>.5?2.4+G.topP(p)/45:-9;s.従業員面談=load?M<=1?6:M<=2?4.6:M<4?3:-9:-9;s.現場巡回=Q<=1?5.8:Q<=2?4.5:Q<4?3:-9}
@@ -60,15 +68,20 @@ function* steps(S,bot,plans=[]){const P=S.P,M=S.auto?[]:P.filter(p=>p.cpu==null)
  for(let m=0;m<U;m++){S.mo=[m,U];G.month(S,a,false,m);yield*fix();const s=G.st(S.t);
   if(G.bigM(S)){const y=S.big=(S.big||0)+1,k=S.ords[y%S.ords.length],o=G.big(S,k),r=A(M.length?yield q('入札',()=>({o})):null),b=P.map((p,i)=>{const v=r(i);return v==null?bid(S,p,o,bot(p)):v===0?null:G.int(v,1,9999)});const e=P.map(G.edge);S.lo=S.ord={o,b,e,u:G.edgeV(S),t:S.t,w:G.award(S,o,b,k)};G.snap(S,'大口案件')}}
  const s=G.st(S.t),Y=G.yearEnd(S),L_=G.last(S.t);
- if(Y){P.forEach(p=>{if((p.cpu!=null||S.auto)&&p.st&&p.staff.length>(p.st>1?2:0)&&!bot(p).rand&&G.profit(p)<-60)G.fire(p,p.staff.map((s,i)=>[G.dayS(p,s)/s.pay,i]).sort((a,b)=>a[0]-b[0])[0][1])});P.forEach(p=>G.settle(S,p));P.forEach(p=>G.settle2(S,p));yield*fix();G.snap(S,'決算')}
+ if(Y){P.forEach(p=>{if((p.cpu!=null||S.auto)&&p.st&&p.staff.length>(p.st>1?2:0)&&!bot(p).rand&&G.profit(p)<-60)G.fire(p,p.staff.map((s,i)=>[G.dayS(p,s)/s.pay,i]).sort((a,b)=>a[0]-b[0])[0][1])});P.forEach(p=>G.settle(S,p));P.forEach(p=>G.settle2(S,p));G.yearInd(S);yield*fix();G.snap(S,'決算')}
  // 節目：仕事の出来事と人生の出来事が、交互に起きる
  if(G.node(S)&&!L_){const n=S.fix?1:G.mt(S.t)/(s<2?6:12),life=n%2===0,e0=life?G.EV.life[s][S.lfs[s][n/2-1]]:G.EV[s][S.evs[s][(n-1)/2]],e=s===0&&e0[0]==='昇進の打診'&&P.some(p=>!p.emp)?G.EV[0][S.evs[0][4]]:e0,r=A(M.length?yield q('出来事',()=>({e,life})):null);S.ev={e,c:[],life};P.forEach((p,j)=>{const v=r(j),i=e[2][v]&&G.okEv(p,e[2][v])?v:choose(S,p,e,bot(p)),c=G.caseOf(p,e);S.ev.c.push(i);p.ann.push([S.t,e[0]+'：'+e[2][i][0],life?1:2]);if(c>=0)G.eff(S,p,G.caseE(e[3][c])[1]);G.eff(S,p,e[2][i][1]);if(p.cash<0){if(p.st)G.tight(S,p);else p.cash=0}});yield*fix()}
  if(Y){const m=M.filter(p=>p.st),r=A(m.length?yield m.map(p=>({k:'決算',i:p.i})):null);P.forEach(p=>p.home=null);
-  P.forEach((p,j)=>{if(p.st){const d=r(j)||{v:stash(S,p),goal:p.pr},v=G.int(d.v,-p.fund,Math.max(0,p.cash),0);p.cash-=v;p.fund+=v;G.invest(S,p,r(j)?d.iv:lay(S,p,bot(p)));G.home(S,p,r(j)?G.int(d.home,0,2,1):live(S,p));p.goal=G.int(d.goal,-9999,99999,0)}p.hist.push({t:S.t,規模:p.sz,詰:G.sum(p.job.map(j=>j.w))/Math.max(1,G.capa(p,p.d||{}).業務),利益:p.pr,売上:p.rep?p.rep.売上:0,資産:p.fund,st:s,現金:p.cash,社員:p.staff.length,能力:sum(G.SK.map(k=>p.sk[k])),点:G.score(S,p).計})});
+  P.forEach((p,j)=>{if(p.st){const d=r(j)||{v:stash(S,p),goal:p.pr},v=G.int(d.v,-p.fund,Math.max(0,p.cash),0);p.cash-=v;p.fund+=v;const c=r(j)?d:policy(S,p,bot(p));p.sg=G.int(c.sg,0,5,p.sg??0);if(p.st>1)p.og=G.int(c.og,0,2,0);p.hol=G.int(c.hol,0,3,1);G.invest(S,p,r(j)?d.iv:lay(S,p,bot(p)));if(G.int(c.tn,-1,2,-1)>=0)G.pivot(S,p,c.tn);G.home(S,p,r(j)?G.int(d.home,0,2,1):live(S,p));p.goal=G.int(d.goal,-9999,99999,0)}p.hist.push({t:S.t,規模:p.sz,詰:G.sum(p.job.map(j=>j.w))/Math.max(1,G.capa(p,p.d||{}).業務),利益:p.pr,売上:p.rep?p.rep.売上:0,資産:p.fund,st:s,現金:p.cash,社員:p.staff.length,能力:sum(G.SK.map(k=>p.sk[k])),点:G.score(S,p).計})});
+  P.forEach(p=>G.env(S,p));
   // 投資した人には、結果を見せる
   const v=M.filter(p=>p.st&&p.iv&&p.iv.t===S.t&&p.iv.o.length);if(v.length)yield v.map(p=>({k:'投資の結果',i:p.i}))}
- if(L_&&s<4){const L=X.進路[s+1],r=A(M.length?yield q('進路',()=>({L})):null),R=P.map((p,j)=>{const v=r(j);if(L[v]&&G.okRoad(p,L[v]))return L[v];const l=(bot(p).道||[])[s]||[],z=l.map(n=>L.find(x=>x.n===n)).find(r=>r&&G.okRoad(p,r))||L.filter(r=>!r.need.length)[0];return p.fail>(p.f_||0)&&s===1?L.find(x=>x.n.includes('再出発')):z});P.forEach((p,i)=>{G.take(S,p,R[i]);p.f_=p.fail});G.snap(S,'進路')}
+ // 準備中も、1年に1度、休日の過ごし方を決める
+ if(Y&&s===0&&!S.fix){const r=A(M.length?yield q('休日',()=>({})):null);P.forEach((p,j)=>{const d=r(j);p.hol=d?G.int(d.hol,0,3,1):policy(S,p,bot(p)).hol})}
+ // 起業：準備の成果が高い順に、1人ずつ業種を決める。ここで初めて、みんなの業種が公開される
+ if(L_&&s===0&&!S.fix){S.dec=[];S.ord_=G.order(S);for(const i of S.ord_){const p=P[i],r=A(M.includes(p)?yield[{k:'業種',i}]:null)(i);G.declare(S,p,r&&r.g||pickG(S,p,bot(p)));G.snap(S,'業種')}}
+ if(L_&&s<4){const L=X.進路[s+1],r=A(M.length?yield q('進路',()=>({L})):null),R=P.map((p,j)=>{const v=r(j);if(L[v]&&G.okRoad(p,L[v]))return L[v];const l=(bot(p).道||[])[s]||[],z=l.map(n=>L.find(x=>x.n===n)).find(r=>r&&G.okRoad(p,r))||L.filter(r=>!r.need.length)[0];return p.fail>(p.f_||0)&&s===1?L.find(x=>x.n.includes('再出発')):z});P.forEach((p,i)=>{G.take(S,p,R[i]);p.f_=p.fail});P.forEach(p=>G.env(S,p));G.snap(S,'進路')}
  if(G.node(S)&&S.t<360){if(S.nd[S.nk+1]!=null&&!S.fix)G.world(S);G.snap(S,'世の中の動き')}}
 function turn(S,bot){for(const q of steps(S,bot));}
-return{lay,turn,steps,plan,choose,learn,stash,bid}})();
+return{policy,lay,turn,steps,plan,choose,learn,stash,bid}})();
 if(typeof module!=='undefined')module.exports=AI;
