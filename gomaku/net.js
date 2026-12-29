@@ -1,6 +1,6 @@
 // 招待して遊ぶ時の通信。部屋主（ぬし）が全員の答えを集めて「記録」に並べ、全員が同じ記録で同じ計算をする。
 // 送るのは名前と答えだけ。盤の計算は1人1人の画面で行う
-var NET=(()=>{const G=KG,X=G.X;let room=null,R=null,off=[],lob=[],on={};const J=JSON.stringify,cut=s=>String(s==null?'':s).replace(/[<>&"'`¥\\\u0000-\u001f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g,'').trim().slice(0,8),KEY='gomaku-heya-5';
+var NET=(()=>{const G=KG,X=G.X;let room=null,R=null,off=[],lob=[],on={};const J=JSON.stringify,cut=s=>String(s==null?'':s).replace(/[<>&"'`¥\\\u0000-\u001f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g,'').trim().slice(0,8),KEY='gomaku-heya-6';
 // ---- ホームページ版の通信：部屋主のブラウザが中継役になり、ほかの人はそこへ直接つなぐ。部屋の番号が、つなぐ先の名前になる
 const SITE=!!self.GOMAKU_SITE;
 function web(name){const ID='gomaku-keiei-v1-'+name,opt=self.GOMAKU_PEER||{},nap=t=>new Promise(r=>setTimeout(r,t)),size=o=>{try{return J(o).length}catch(e){return 1e9}};let mine=null,want=false,hub=false,dead=false,link=null,peer=null,up=false,onP=null,onC=null,no=0,brk=null;const cs=new Map();let ps=[];
