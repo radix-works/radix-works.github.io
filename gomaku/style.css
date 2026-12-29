@@ -392,3 +392,4 @@ nav .sn{flex:0 0 46px!important;display:grid;place-items:center;padding:0!import
 footer .ac.hid{display:none}
 .co .go{flex-direction:row;flex-wrap:nowrap}.co .go [data-a=tb]{flex:0 0 auto}
 .co .tp b{display:inline;margin:0 3px}
+.why{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px;font-size:14px;line-height:1.45}.why b{margin-right:8px;color:#ffc14d}
