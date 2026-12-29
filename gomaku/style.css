@@ -388,3 +388,7 @@ nav .sn{flex:0 0 46px!important;display:grid;place-items:center;padding:0!import
 .bzx{margin:4px 0 12px;font-size:14px;line-height:1.55}
 .ptd{margin:0;padding:8px 12px;border-radius:10px;background:#5a2430;border-left:4px solid #ffc14d;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;font-size:14px;line-height:1.5;color:#fff3d6}
 .ptd b{color:#ffc14d}
+.co .nt{margin:0;padding:7px 10px;border-radius:8px;background:#ffd97a;color:#3a1005;font-weight:700;font-size:14px}
+footer .ac.hid{display:none}
+.co .go{flex-direction:row;flex-wrap:nowrap}.co .go [data-a=tb]{flex:0 0 auto}
+.co .tp b{display:inline;margin:0 3px}
