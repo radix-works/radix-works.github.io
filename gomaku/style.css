@@ -397,3 +397,14 @@ footer .ac.hid{display:none}
 .rks:has(button:nth-child(5)) button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;row-gap:0;align-content:center;padding:3px 8px;text-align:left;line-height:1.25}
 .rks:has(button:nth-child(5)) button b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rks:has(button:nth-child(5)) button em{grid-column:2;font-size:13px;white-space:nowrap;margin:0}
+/* お知らせの窓の色：種類で面・枠・見出しを変える。決定のボタンは赤のまま、白い縁で面から離す */
+#pp{--pl:#ffc14d}
+#pp section{border:2px solid var(--pl);box-shadow:0 0 44px color-mix(in srgb,var(--pl) 38%,transparent)}
+#pp section>svg+small{color:#1b0a0c;background:var(--pl);border-radius:8px;padding:3px 14px;font-size:15px}
+#pp svg{filter:drop-shadow(0 0 16px color-mix(in srgb,var(--pl) 60%,transparent))}
+#pp section>.main{border:1px solid #fff6efcc}
+#pp.skill{--pl:#7cc4ff;--s1:#16426b;--s2:#245a8c}
+#pp.good{--pl:#7be3a6;--s1:#14523a;--s2:#1f6b4e}
+#pp.bad{--pl:#ff9a94;--s1:#7c1420;--s2:#982231}
+#pp.mid{--pl:#d5cdd2;--s1:#453c44;--s2:#5a4f59}
+#pp.big{--s1:#5a3d0c;--s2:#735118}
